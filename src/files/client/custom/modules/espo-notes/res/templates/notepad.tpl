@@ -14,7 +14,7 @@
 </div>
 <div class="espo-notes-zone text-muted">Times shown in {{timeZone}}. Each row keeps its own reminder.</div>
 <div class="alert alert-info espo-notes-notice hidden" role="status"></div>
-<div class="espo-notes-column-headings" aria-hidden="true"><span>Done</span><span>Callback notes</span><span>Date &amp; time</span><span>Reminder</span><span>Actions</span></div>
+<div class="espo-notes-column-headings" aria-hidden="true"><span>Done</span><span>Customer &amp; note</span><span>Date &amp; time</span><span>Reminder</span><span>Actions</span></div>
 <div class="espo-notes-body">
     <div class="espo-notes-rows" aria-label="Callback rows"></div>
     <p class="espo-notes-empty text-muted">Loading your callbacks...</p>

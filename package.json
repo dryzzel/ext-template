@@ -1,6 +1,6 @@
 {
   "name": "espocrm-ext-espo-notes",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Agent notes and callbacks for EspoCRM 9.3.3",
   "scripts": {
     "sa": "vendor/bin/phpstan",
@@ -12,11 +12,12 @@
     "rebuild": "node build --rebuild",
     "all": "node build --all",
     "prepare-test": "node build --prepare-test",
-    "test": "npm run test:integration && npm run test:browser && npm run test:lifecycle",
+    "test": "npm run test:integration && npm run test:import && npm run test:browser && npm run test:lifecycle",
     "dev:setup": "node tests/runtime/setup.mjs",
     "dev:stop": "docker compose -f compose.dev.yaml --profile websocket down",
     "test:lifecycle": "node tests/runtime/lifecycle.mjs",
     "test:integration": "node tests/runtime/api.mjs",
+    "test:import": "node tests/runtime/import.mjs",
     "test:browser": "node tests/runtime/browser.mjs",
     "test:lint": "node tests/runtime/lint.mjs"
   },

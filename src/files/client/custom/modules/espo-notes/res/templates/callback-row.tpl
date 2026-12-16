@@ -3,11 +3,7 @@
     <input id="done-{{key}}" type="checkbox" name="done" {{#if completed}}checked{{/if}}>
 </div>
 <div class="espo-notes-row-content">
-    <label class="sr-only" for="text-{{key}}">Callback notes</label>
-    <textarea id="text-{{key}}" name="description" class="form-control" rows="3" maxlength="30000" placeholder="Who to call and what to discuss" required>{{draft.description}}</textarea>
-    {{#if hasDetails}}<div class="espo-notes-row-meta text-muted">{{draft.customerName}} {{draft.phoneNumber}}{{#if draft.parentId}} · {{draft.parentName}}{{/if}}</div>{{/if}}
-    <details class="espo-notes-row-details">
-        <summary>Customer &amp; CRM link</summary>
+    <div class="espo-notes-row-details">
         <div class="espo-notes-grid">
             <div><label for="customer-{{key}}">Customer name</label><input id="customer-{{key}}" name="customerName" class="form-control input-sm" value="{{draft.customerName}}" maxlength="255"></div>
             <div><label for="phone-{{key}}">Phone</label><input id="phone-{{key}}" name="phoneNumber" type="tel" class="form-control input-sm" value="{{draft.phoneNumber}}" maxlength="100"></div>
@@ -20,7 +16,9 @@
         <div class="espo-notes-row-parent">{{parentLabel}}</div>
         <button type="button" class="btn btn-default btn-sm" data-action="rowCurrentRecord">Use current record</button>
         <button type="button" class="btn btn-default btn-sm" data-action="rowClearParent">Clear link</button>
-    </details>
+    </div>
+    <label class="espo-notes-note-label" for="text-{{key}}">Note</label>
+    <textarea id="text-{{key}}" name="description" class="form-control" rows="3" maxlength="30000" placeholder="Write client information and notes here" required>{{draft.description}}</textarea>
     <div class="alert alert-danger espo-notes-row-error {{#unless error}}hidden{{/unless}}" role="alert">{{error}}</div>
 </div>
 <div class="espo-notes-row-schedule">

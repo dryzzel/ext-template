@@ -18,22 +18,56 @@ class BeforeSave implements SaveHook
 
     public function process(Entity $entity): void
     {
+        $this->prepare($entity, false);
+    }
+
+    public function processImport(Entity $entity): void
+    {
+        $this->prepare($entity, true);
+    }
+
+    private function prepare(Entity $entity, bool $import): void
+    {
         if ($this->user->isPortal()) {
             throw new Forbidden('The notepad is available to internal users only.');
         }
         if ($entity->isNew()) {
-            $entity->set('assignedUserId', $this->user->getId());
-            $teams = $this->entityManager->getRDBRepository('User')->getRelation($this->user, 'teams')->find();
+            $owner = $this->user;
+            if ($import) {
+                $ownerId = $entity->get('assignedUserId');
+                if (!$ownerId && $this->user->isAdmin()) {
+                    throw new BadRequest('Select an Agent default value or map the Agent ID column.');
+                }
+                $ownerId = $ownerId ?: $this->user->getId();
+                if (!$this->user->isAdmin() && $ownerId !== $this->user->getId()) {
+                    throw new Forbidden('Agents may import only their own callbacks.');
+                }
+                $owner = $this->entityManager->getEntityById(User::ENTITY_TYPE, $ownerId);
+                if (!$owner || !$owner->isActive() || (!$owner->isRegular() && (!$owner->isAdmin() || $owner->isSystem()))) {
+                    throw new BadRequest('The Agent must be an active internal user.');
+                }
+                $entity->set('createdById', $this->user->getId());
+            }
+            $entity->set('assignedUserId', $owner->getId());
+            $teams = $this->entityManager->getRDBRepository('User')->getRelation($owner, 'teams')->find();
             $teamIds = [];
             foreach ($teams as $team) { $teamIds[] = $team->getId(); }
             $entity->set('teamsIds', $teamIds);
         } else {
+            if ($import && !$this->acl->checkEntityEdit($entity)) {
+                throw new Forbidden('You cannot edit this Agent Note.');
+            }
             if (!$this->user->isAdmin() && $entity->getFetched('assignedUserId') !== $this->user->getId()) {
                 throw new Forbidden('Only the assigned agent can change this entry.');
             }
             if ($entity->isAttributeChanged('assignedUserId') || $entity->isAttributeChanged('teamsIds')) {
                 throw new Forbidden('Ownership and teams cannot be changed.');
             }
+        }
+        if ($import) {
+            // Native import maps read-only attributes too; keep audit authors trustworthy.
+            $entity->set('createdById', $entity->isNew() ? $this->user->getId() : $entity->getFetched('createdById'));
+            $entity->set('modifiedById', $this->user->getId());
         }
         $text = trim((string) $entity->get('description'));
         if ($text === '') { throw new BadRequest('Enter some note text.'); }
@@ -59,6 +93,12 @@ class BeforeSave implements SaveHook
         if (!is_int($minutes) || !in_array($minutes, [-1, 0, 5, 15, 60], true)) {
             throw new BadRequest('Choose a supported popup reminder.');
         }
+        if ($import && !$entity->isAttributeWritten('isCallback') && ($entity->isNew() || $entity->isAttributeWritten('dateStart'))) {
+            $entity->set('isCallback', (bool) $entity->get('dateStart'));
+        }
+        if ($import && !$entity->get('isCallback') && $entity->isAttributeWritten('dateStart') && $entity->get('dateStart')) {
+            throw new BadRequest('A callback time was supplied with Callback set to false.');
+        }
         if (!$entity->get('isCallback')) {
             $entity->set('dateStart', null);
             $entity->set('reminders', []);
@@ -81,10 +121,11 @@ class BeforeSave implements SaveHook
             return;
         }
         $now = new DateTimeImmutable('now', $zone);
-        if ($date <= $now) { throw new BadRequest('Choose a callback time in the future.'); }
-        if ($minutes >= 0 && $date->modify('-' . $minutes . ' minutes') <= $now) {
+        if (!$import && $date <= $now) { throw new BadRequest('Choose a callback time in the future.'); }
+        if (!$import && $minutes >= 0 && $date->modify('-' . $minutes . ' minutes') <= $now) {
             throw new BadRequest('This reminder would be in the past. Choose a shorter reminder.');
         }
-        $entity->set('reminders', $minutes < 0 ? [] : [(object) ['type' => 'Popup', 'seconds' => $minutes * 60]]);
+        $schedulePopup = $minutes >= 0 && $date->modify('-' . $minutes . ' minutes') > $now;
+        $entity->set('reminders', !$schedulePopup ? [] : [(object) ['type' => 'Popup', 'seconds' => $minutes * 60]]);
     }
 }

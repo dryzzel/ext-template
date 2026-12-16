@@ -98,7 +98,7 @@ export default class extends View {
         return {...row, draft: {...draft, parentType: draft.parentType || types[0]},
             existing: !!draft.id, open: draft.status === 'Open', completed: draft.status === 'Completed',
             group, overdue: group === 'Overdue', saving: row.saving || this.batchSaving, canEdit: this.canEdit(row),
-            hasDetails: !!(draft.customerName || draft.phoneNumber || draft.parentId), parentTypes: types,
+            parentTypes: types,
             parentLabel: draft.parentId ? draft.parentName : 'No record linked', reminderOptions: [-1, 0, 5, 15, 60],
             localDate: draft.localDate ?? (draft.dateStart ? this.getDateTime().toMoment(draft.dateStart).format('YYYY-MM-DDTHH:mm') : '')};
     }
@@ -111,7 +111,7 @@ export default class extends View {
         this.state.rows[key] = row;
         await this.reconcileRows();
         this.updateSummary();
-        this.rowViews.get(key)?.$el.find('[name="description"]').trigger('focus');
+        this.rowViews.get(key)?.$el.find('[name="customerName"]').trigger('focus');
     }
 
     captureRow(key) {

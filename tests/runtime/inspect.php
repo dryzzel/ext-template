@@ -29,6 +29,17 @@ if ($command === 'reminders') {
     $factory = $app->getContainer()->getByClass(Espo\Core\InjectableFactory::class);
     $factory->create(Espo\Modules\Crm\Jobs\SubmitPopupReminders::class)->run();
     echo json_encode(['submitted' => true]);
+} elseif ($command === 'run-import') {
+    $import = $em->getEntityById('Import', $id);
+    $params = $import->get('params');
+    $params->idleMode = false;
+    $factory = $app->getContainer()->getByClass(Espo\Core\InjectableFactory::class);
+    $factory->create(Espo\Tools\Import\Jobs\RunIdle::class)->run(Espo\Core\Job\Job\Data::create([
+        'entityType' => $import->get('entityType'), 'attachmentId' => $import->get('fileId'),
+        'importId' => $id, 'importAttributeList' => $import->get('attributeList'),
+        'userId' => $import->get('createdById'), 'params' => $params,
+    ]));
+    echo json_encode(['ranAsSystem' => true]);
 } else {
     throw new RuntimeException('Unknown test command.');
 }

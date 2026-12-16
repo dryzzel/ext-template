@@ -1,71 +1,36 @@
-﻿# Espo Notes 1.1.0 validation
+﻿# Espo Notes 1.2.0 validation
 
-Executed locally on **2026-10-16** with the actual EspoCRM **9.3.3** Docker image, PHP **8.4.18**, MySQL 8.0, and Playwright Chromium. The user's production CRM was not accessed or changed.
+Executed locally on **2026-12-16** against EspoCRM **9.3.3**, PHP **8.4.18**, MySQL 8.0, and Playwright Chromium. Production was not accessed or changed.
 
 ## Change
 
-The top-bar notepad now opens one page containing editable callback rows. Agents can add several callbacks, save all changed rows together, mark a row Done, reschedule it, and review history without opening separate note forms. Customer/CRM-link details expand within each row. Each row retains its own scheduled date and native popup reminder.
+Agent Notes (`DovAgentNote`) is available in native EspoCRM Import. Normal CRUD uses record hooks; native CSV import saves entities through the ORM instead. This release adds import-specific ORM hooks that reuse note validation and recover the trusted original importer for background imports.
 
-The data model, permissions, and standard CRUD API remain compatible with 1.0.0. Existing dated callbacks and undated notes appear automatically; no record conversion, role changes, or database migration is required.
+Administrators can select an agent default or map Agent (ID). Agent imports default to self. Actual agent teams are populated automatically; existing ownership cannot change. Imported callback dates infer Callback when that boolean is unmapped. Past callback rows remain open and overdue, without expired popups. Native date/time parsing and timezone conversion are retained. Generated summaries, audit authors, and reminder payloads remain server controlled.
 
-## Final package
+## Package
 
-- Artifact: `build/espo-notes-1.1.0.zip` (33,079 bytes).
-- SHA-256: `a63ffbeef18a32ce4068cd7185d1eddd6ee20e1f444594b92b7b6f9957f0bc4f`.
-- Built using EspoCRM's official extension-tools 0.4.5.
-- Compatible version range: `>=9.3.3 <9.4.0`; PHP `>=8.3 <8.6`.
-- Contains the compiled client bundle/templates, module metadata and PHP classes, and lifecycle scripts. Development credentials, test helpers, and test fixtures are excluded.
+- Artifact: `build/espo-notes-1.2.0.zip` (36,081 bytes).
+- SHA-256: `0236afaa01de861e6d0a94a70910b5322ad1e3b85f23dbcafcdc72e11ac3710b`.
+- Built and installed on the disposable local instance using official extension-tools 0.4.5.
+- Supported EspoCRM range remains `>=9.3.3 <9.4.0`.
+- New example file: `examples/callbacks-import.csv`; replace the sample dates and agent ID before use.
 
-## Results
+## Checks executed
 
-| Check | Result |
-| --- | --- |
-| Build and installation on EspoCRM 9.3.3 | Passed |
-| API integration | 32 assertions passed |
-| Chromium browser workflows | 14 checks passed |
-| 1.0.0 upgrade and installation lifecycle | 4 checks passed |
-| PHP syntax | 12 files passed |
-| Git whitespace check | Passed |
+- **32 API assertions passed:** persistence, ownership/team protection, manager review, search/list/count ACL, parent access, validation, concurrent edits, real native popup polling, and reminder lifecycle.
+- **9 native import workflows passed:** actual CSV file upload and native Import API; customer/phone/note mapping; summary generation; assigned agent/team and read permissions; native popup recipient/offset; overdue and undated rows; self import and administrator default agent; missing/invalid agent and cross-agent rejection; Caracas midnight conversion; invalid note/reminder/date and contradictory callback row errors; update/reschedule/complete and reminder cleanup; manager edit/reassignment rejection; original agent authorization during native background import; and a real CSV import through the Chromium wizard.
+- The background test invokes EspoCRM's native `RunIdle` job as System against an existing native Import record, verifying that original importer permissions and reminder recipients survive that execution context. It does not test a production cron configuration or a large-file workload.
+- **16 browser workflows passed:** the unified row editor, customer-first field order and focus, independent customer/note persistence, multiple saves/drafts, failed-save recovery, stale-edit conflicts, completion/rescheduling, record linking, blank-row validation, mobile layout, reload persistence, search, pagination, actual WebSocket popup delivery, native list/form ordering, and read-only manager review.
+- **4 lifecycle checks passed:** a real 1.0.0-to-1.2.0 upgrade; in-place installation without duplicate reminders; uninstall removing outstanding extension reminders; reinstall preserving notes and restoring future reminders.
+- **15 shipped PHP files passed syntax validation.**
+- Git whitespace validation passed.
+- The native import mapping screenshot was visually inspected: `test-results/import-mapping.png`.
 
-### Browser workflows
+Commands: `npm.cmd run dev:setup`, `npm.cmd run test:integration`, `npm.cmd run test:import`, `npm.cmd run test:browser`, `npm.cmd run test:lifecycle`, and `npm.cmd run test:lint`.
 
-1. Existing callbacks appear on the shared page with their original reminder.
-2. Two inline callbacks save together with independent dates/reminder offsets; Caracas-to-UTC conversion crosses the date boundary correctly.
-3. Multiple unsaved drafts survive closing and reopening the notepad.
-4. A deliberately injected HTTP 503 on one row produces an accurate partial-save summary; the other row saves and retry sends only the failed row.
-5. Conflicting edits return an error; reloading that row preserves another row's unsaved draft.
-6. Completing one row clears only its reminder; history and rescheduling restore the correct reminder.
-7. Each row can independently link the currently open CRM record.
-8. Invalid blank rows stop bulk saving before any request and can be removed without altering saved callbacks.
-9. The same page remains usable at a 390-pixel viewport without horizontal page overflow.
-10. Saved rows survive a browser reload without duplicate records.
-11. Search filters rows directly on the page.
-12. Load more retrieves the remaining callbacks across multiple pages for an agent with more than 50 rows.
-13. The real native WebSocket popup job delivers a frame and renders a callback reminder in the browser.
-14. Managers can review agent callbacks with editing disabled.
+## Upgrade and remaining validation
 
-Screenshots: `test-results/notepad-desktop.png`, `test-results/notepad-mobile.png`, and `test-results/manager-read-only.png`. The injected save failure produces an expected network-console error; uncaught page errors fail the suite.
+Upload `espo-notes-1.2.0.zip` over the installed extension through **Administration > Extensions**, then refresh the browser. Do not uninstall first. Open **Import** and select **Agent Notes**. Existing notes, callbacks, and role settings remain in place. Import permission is not granted automatically.
 
-### API and lifecycle
-
-The 32 API assertions cover persistent storage, owner/team assignment, own-only visibility for agents, team read-only manager review, unrelated manager isolation, list/count/search ACLs, protected sharing fields and relationship endpoints, parent-record ACL checks, scheduling validation, popup-only reminders, exact agent recipients, rescheduling and administrator edits, optimistic concurrency, completion/archive/unschedule/delete cleanup, reopening, overdue retention beyond 24 hours, overdue text edits, and real popup polling.
-
-The lifecycle checks install the original 1.0.0 ZIP on the disposable instance, create a callback, and upgrade it to 1.1.0, verifying content and its original reminder offset survive. In-place 1.1.0 installation preserves data without duplicate reminders. Uninstall clears outstanding extension reminders, and reinstall restores saved entries and future reminders for the correct agent.
-
-## Reproduce
-
-```powershell
-npm.cmd ci
-npx.cmd playwright install chromium
-npm.cmd run dev:setup
-npm.cmd run test:lint
-npm.cmd test
-```
-
-The test suite uses only `http://localhost:8093` and this project's Docker Compose services. It creates fresh test users and teams. The old-to-new upgrade check runs when the original `build/espo-notes-1.0.0.zip` is available; the three standard lifecycle checks always run. The CI workflow is present but was not executed on hosted GitHub Actions in this session.
-
-## Install on the user's CRM
-
-Upload `espo-notes-1.1.0.zip` over the installed extension in **Administration > Extensions**, then refresh browser tabs. Do not uninstall first. Existing callbacks, reminders, and role settings remain in place.
-
-Local tests do not establish production deployment, effective merged roles, production scheduler/WebSocket configuration, or live delivery. Those must be checked on the user's CRM after installation. Other browsers and high-volume load were not tested.
+Use a small real CSV pilot to verify your source column mapping, agent assignments, timezone, and popup behavior in your CRM. No user CSV was supplied for this task; the sample demonstrates the supported schema. Large imports, production scheduling, and other browsers were not tested. See README for mapping, roles, and overdue reminder behavior.

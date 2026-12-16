@@ -21,11 +21,8 @@
 .espo-notes-row label { display: block; font-size: 12px; margin: 0 0 5px; }
 .espo-notes-row-actions { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
 .espo-notes-row-state { font-size: 12px; min-height: 18px; }
-.espo-notes-row-details { margin-top: 8px; font-size: 12px; }
-.espo-notes-row-details summary { cursor: pointer; padding: 4px 0; display: list-item; list-style: disclosure-closed inside; }
-.espo-notes-row-details[open] summary { list-style-type: disclosure-open; }
-.espo-notes-row-meta { font-size: 12px; margin-top: 5px; overflow-wrap: anywhere; }
-.espo-notes-row-details label { margin-top: 8px; }
+.espo-notes-row-details { font-size: 12px; margin-bottom: 12px; }
+.espo-notes-row-details > label { margin-top: 10px; }
 .espo-notes-row-parent { overflow-wrap: anywhere; margin: 6px 0; }
 .espo-notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .espo-notes-grid > div { min-width: 0; }
@@ -48,7 +45,7 @@
     .espo-notes-panel { width: 100vw; }
     .espo-notes-nav-label, .espo-notes-subtitle { display: none; }
     #navbar .navbar-right > li.espo-notes-navbar > a { min-width: 44px; }
-    .espo-notes-panel button, .espo-notes-panel .btn, .espo-notes-row-details summary { min-height: 44px; }
+    .espo-notes-panel button, .espo-notes-panel .btn { min-height: 44px; }
     .espo-notes-row-schedule, .espo-notes-row-reminder { grid-column: 2 / 4; }
     .espo-notes-footer { align-items: start; }
     .espo-notes-footer > button { flex-shrink: 0; }

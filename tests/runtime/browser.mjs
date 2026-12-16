@@ -31,6 +31,14 @@ try {
     pass('existing callback and reminder appear on the unified page');
 
     await panel.locator('[data-action="newCallback"]').click();
+    await expect(row('new-1').locator('[name="customerName"]')).toBeFocused();
+    await expect(row('new-1').locator('[name="phoneNumber"]')).toBeVisible();
+    await expect(row('new-1').locator('[name="parentType"]')).toBeVisible();
+    const fieldOrder = await row('new-1').locator('[name="customerName"], [name="phoneNumber"], [name="parentType"], [name="description"]').evaluateAll(fields => fields.map(field => field.name));
+    if (fieldOrder.join(',') !== 'customerName,phoneNumber,parentType,description') throw new Error('Customer details must come before the note');
+    await row('new-1').locator('[name="customerName"]').fill('Alex Customer');
+    await row('new-1').locator('[name="phoneNumber"]').fill('+1 555 0123');
+    pass('customer name, phone, and related record are visible before the note, with customer name focused first');
     await row('new-1').locator('[name="description"]').fill(`Callback A ${run}`);
     const nextDay = new Date(Date.now() - 4 * 3600000 + 86400000).toISOString().slice(0, 10);
     const dateA = `${nextDay}T23:30`;
@@ -45,6 +53,7 @@ try {
     await expect(panel.locator('.espo-notes-notice')).toHaveText('Saved 2 callback rows.');
     const a = (await find(`Callback A ${run}`)).list[0];
     const b = (await find(`Callback B ${run}`)).list[0];
+    if (a.customerName !== 'Alex Customer' || a.phoneNumber !== '+1 555 0123') throw new Error('Customer details did not save independently of the note');
     if (!a || !b || php('reminders', a.id)[0].seconds !== 300 || php('reminders', b.id)[0].seconds !== 900) throw new Error('Independent reminders failed');
     if (a.dateStart !== utc(new Date(dateA + '-04:00')) || a.dateStart.slice(0, 10) <= nextDay) throw new Error('Caracas UTC date boundary failed');
     pass('two inline callbacks save together with separate dates and reminders');
@@ -102,7 +111,6 @@ try {
     await page.goto(`${base}/#Lead/view/${lead.id}`);
     await expect(page.locator('#main .page-header')).toContainText(`Notebook lead ${run}`);
     if (!await panel.isVisible()) await page.locator('[data-action="toggleNotepad"]').click();
-    await row('new-2').locator('summary').click();
     await row('new-2').locator('[data-action="rowCurrentRecord"]').click();
     await expect(row('new-2').locator('.espo-notes-row-parent')).toHaveText(`Notebook lead ${run}`);
     await row('new-2').locator('[data-action="rowSave"]').click();
@@ -167,6 +175,25 @@ try {
 
     await panel.locator('[data-action="fullList"]').click();
     await expect(page.locator('#main .page-header')).toContainText('Agent Notes');
+    await expect(page.locator('#main th[data-name="customerName"]')).toBeVisible();
+    const columns = await page.locator('#main th[data-name]').evaluateAll(items => items.map(item => item.dataset.name));
+    if (columns.indexOf('customerName') < 0 || columns.indexOf('customerName') >= columns.indexOf('name') || columns.indexOf('phoneNumber') >= columns.indexOf('name') || columns.indexOf('parent') >= columns.indexOf('name')) throw new Error('Customer columns must precede the note summary');
+    await page.goto(`${base}/#DovAgentNote/create`);
+    await expect(page.locator('#main .field[data-name="customerName"] input')).toBeVisible();
+    const customerInput = page.locator('#main .field[data-name="customerName"] input');
+    const phoneInput = page.locator('#main .field[data-name="phoneNumber"] input');
+    const parentField = page.locator('#main .field[data-name="parent"]');
+    const noteInput = page.locator('#main .field[data-name="description"] textarea');
+    const boxes = await Promise.all([customerInput.boundingBox(), phoneInput.boundingBox(), parentField.boundingBox(), noteInput.boundingBox()]);
+    if (boxes.some(box => !box) || !(boxes[0].y < boxes[2].y && boxes[1].y < boxes[2].y && boxes[2].y < boxes[3].y)) throw new Error('Native create layout must show customer and related record before the note');
+    await customerInput.fill('Native customer');
+    await phoneInput.fill('+1 555 0145');
+    await noteInput.fill(`Client information belongs in this note ${run}`);
+    await page.locator('#main [data-action="save"]').first().click();
+    await page.waitForURL(/#DovAgentNote\/view\//);
+    await expect(page.locator('#main .field[data-name="customerName"]')).toContainText('Native customer');
+    await expect(page.locator('#main .field[data-name="description"]')).toContainText(`Client information belongs in this note ${run}`);
+    pass('native Agent Notes list and create/edit screens put customer details before the note');
     const managerContext = await browser.newContext();
     const manager = await managerContext.newPage();
     await manager.goto(base);

@@ -1,4 +1,4 @@
 [
-    {"rows": [[{"name": "description", "fullWidth": true}], [{"name": "customerName"}, {"name": "phoneNumber"}], [{"name": "isCallback"}, {"name": "status"}], [{"name": "dateStart"}, {"name": "reminderMinutes"}], [{"name": "parent", "fullWidth": true}]]},
+    {"rows": [[{"name": "customerName"}, {"name": "phoneNumber"}], [{"name": "parent", "fullWidth": true}], [{"name": "description", "fullWidth": true}], [{"name": "isCallback"}, {"name": "status"}], [{"name": "dateStart"}, {"name": "reminderMinutes"}]]},
     {"label": "Assignment", "rows": [[{"name": "assignedUser"}, {"name": "teams"}], [{"name": "createdAt"}, {"name": "modifiedAt"}]]}
 ]
