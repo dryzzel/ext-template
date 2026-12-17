@@ -1,0 +1,1 @@
+{{#if isNotEmpty}}{{#each phoneParts}}{{#if href}}<a class="espo-notes-phone-link" href="{{href}}" aria-label="Call {{text}}">{{text}}</a>{{else}}{{text}}{{/if}}{{/each}}{{else}}{{#if valueIsSet}}<span class="none-value">{{translate 'None'}}</span>{{else}}<span class="loading-value"></span>{{/if}}{{/if}}

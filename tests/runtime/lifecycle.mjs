@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
-import {api, password, future, php, packageFile} from './helpers.mjs';
+import {api as crmApi, password, future, php, packageFile} from './helpers.mjs';
+
+// CLI installs block Node long enough for Apache to close an idle keep-alive socket.
+const api = (path, options = {}) => crmApi(path, {...options, headers: {...options.headers, Connection: 'close'}});
 
 const fixtures = JSON.parse(fs.readFileSync('test-results/fixtures.json', 'utf8'));
 const user = [fixtures.users.agentA.userName, password];

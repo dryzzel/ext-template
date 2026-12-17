@@ -1,6 +1,6 @@
 {
   "name": "espocrm-ext-espo-notes",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Agent notes and callbacks for EspoCRM 9.3.3",
   "scripts": {
     "sa": "vendor/bin/phpstan",

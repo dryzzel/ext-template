@@ -6,7 +6,7 @@
     <div class="espo-notes-row-details">
         <div class="espo-notes-grid">
             <div><label for="customer-{{key}}">Customer name</label><input id="customer-{{key}}" name="customerName" class="form-control input-sm" value="{{draft.customerName}}" maxlength="255"></div>
-            <div><label for="phone-{{key}}">Phone</label><input id="phone-{{key}}" name="phoneNumber" type="tel" class="form-control input-sm" value="{{draft.phoneNumber}}" maxlength="100"></div>
+            <div><label for="phone-{{key}}">Phone</label><input id="phone-{{key}}" name="phoneNumber" type="tel" class="form-control input-sm" value="{{draft.phoneNumber}}" maxlength="100"><div class="espo-notes-phone-links" aria-label="Phone numbers to call"></div></div>
         </div>
         <label for="parent-{{key}}">Related record</label>
         <div class="input-group">

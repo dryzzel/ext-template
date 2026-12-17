@@ -1,6 +1,6 @@
 # Espo Notes
 
-Installable agent notepad and callback reminders for **EspoCRM 9.3.3**. Version **1.2.0**.
+Installable agent notepad and callback reminders for **EspoCRM 9.3.3**. Version **1.2.1**.
 
 Agents open **Notepad** in the top bar and work on one page containing all their callback rows. They can edit multiple callbacks together, keep a separate date/reminder for each row, and save changes without opening individual note forms. Authorized managers review team entries through **Team review**. Records are stored in EspoCRM and use its normal login, permissions, timezone preferences, and popup reminder system.
 
@@ -8,7 +8,7 @@ Agents open **Notepad** in the top bar and work on one page containing all their
 
 1. Back up your CRM database and files using your usual procedure.
 2. Sign in as an administrator. Open **Administration > Extensions**.
-3. Upload `build/espo-notes-1.2.0.zip` and click **Install**.
+3. Upload `build/espo-notes-1.2.1.zip` and click **Install**.
 4. Configure the roles below. Refresh the agents' browser tabs after installation and role changes.
 5. Confirm each agent's **Preferences > Time Zone** before scheduling callbacks.
 
@@ -50,6 +50,12 @@ No roles or team memberships are created or changed automatically by this extens
 
 Existing callbacks from version 1.0.0 appear as rows automatically with their dates and reminders preserved. Existing undated notes also appear; entering a date converts one into a callback. No manual data conversion or new role configuration is required for this upgrade.
 
+## Click to call
+
+Click **Call [number]** below the editable Phone input in a notepad row. Agent Notes list/detail screens also render the phone number as a clickable link. Links use the standard `tel:` protocol and open the agent computer's default calling application. Set the desired calling app as that computer's handler for TEL links. The application may ask for confirmation before placing a call.
+
+Links update as the phone text changes, including unsaved drafts. Existing phone values and CSV imports work without reimporting. Formatted numbers retain their displayed text; the link removes formatting without assuming a country code. Separate numbers with text labels or punctuation such as a comma or slash; each recognized number gets its own link. Ambiguous adjacent numbers that would exceed 15 digits are left as text. Blank or incomplete values have no call link.
+
 ## Import callbacks from CSV
 
 Version 1.2.0 enables the native EspoCRM import wizard. The entity is named **Agent Notes** in the interface; its internal name is `DovAgentNote`.
@@ -81,7 +87,7 @@ Native EspoCRM popups have a configurable lookback window, defaulting to 24 hour
 
 ## Upgrade, uninstall, and recovery
 
-To upgrade from 1.0.0, 1.1.0, or 1.1.1 to 1.2.0, upload the new ZIP over the installed extension through Administration > Extensions, then refresh each browser tab. Do not uninstall first. Existing callbacks and reminders remain in place. The extension's data is stored in the `DovAgentNote` entity/table and remains in the same CRM database backups as other business data.
+To upgrade from 1.0.0 through 1.2.0 to 1.2.1, upload the new ZIP over the installed extension through Administration > Extensions, then refresh each browser tab. Do not uninstall first. Existing callbacks and reminders remain in place. The extension's data is stored in the `DovAgentNote` entity/table and remains in the same CRM database backups as other business data.
 
 Uninstall removes the UI/module and outstanding extension reminders, while keeping note records. Reinstalling restores access to those entries and rearms future reminders whose reminder time is still in the future. Past callbacks return in the overdue list. A normal in-place upgrade does not recreate dismissed popups or duplicate existing reminders.
 
@@ -108,7 +114,7 @@ npm.cmd test
 `npm.cmd test` creates fresh test users and teams on that instance, exercises the real API and Chromium row editor, and tests installation/uninstall/reinstall. If the original `build/espo-notes-1.0.0.zip` is available, it also tests a real 1.0.0-to-current upgrade on this disposable instance. It leaves fixtures available for inspection. Screenshots and fixture IDs are written to ignored `test-results/`.
 
 ```powershell
-npm.cmd run extension       # builds build/espo-notes-1.2.0.zip
+npm.cmd run extension       # builds build/espo-notes-1.2.1.zip
 npm.cmd run test:integration
 npm.cmd run test:import     # native CSV workflow, permissions, reminders, and import wizard
 npm.cmd run test:browser    # requires fixtures from test:integration and dev:setup

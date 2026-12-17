@@ -3,7 +3,7 @@
         "name": {"type": "varchar", "readOnly": true, "maxLength": 255, "importDisabled": true},
         "description": {"type": "text", "required": true, "preview": true},
         "customerName": {"type": "varchar", "maxLength": 255},
-        "phoneNumber": {"type": "varchar", "maxLength": 100},
+        "phoneNumber": {"type": "varchar", "maxLength": 100, "view": "espo-notes:views/fields/phone-number"},
         "isCallback": {"type": "bool", "default": false},
         "dateStart": {"type": "datetime", "audited": true},
         "reminderMinutes": {"type": "enumInt", "options": [-1, 0, 5, 15, 60], "default": 0},

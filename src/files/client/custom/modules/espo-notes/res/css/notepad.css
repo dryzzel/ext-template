@@ -26,6 +26,9 @@
 .espo-notes-row-parent { overflow-wrap: anywhere; margin: 6px 0; }
 .espo-notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .espo-notes-grid > div { min-width: 0; }
+.espo-notes-phone-links { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; }
+.espo-notes-phone-links:empty { display: none; }
+.espo-notes-phone-links a { display: inline-flex; align-items: center; min-height: 28px; overflow-wrap: anywhere; }
 .espo-notes-row-group { display: inline-block; margin-top: 6px; font-size: 12px; }
 .espo-notes-row-error { margin: 10px 0 0; padding: 8px; overflow-wrap: anywhere; }
 .espo-notes-notice { margin: 0 16px 10px; padding: 8px 12px; flex-shrink: 0; }
@@ -46,6 +49,7 @@
     .espo-notes-nav-label, .espo-notes-subtitle { display: none; }
     #navbar .navbar-right > li.espo-notes-navbar > a { min-width: 44px; }
     .espo-notes-panel button, .espo-notes-panel .btn { min-height: 44px; }
+    .espo-notes-phone-links a { min-height: 44px; }
     .espo-notes-row-schedule, .espo-notes-row-reminder { grid-column: 2 / 4; }
     .espo-notes-footer { align-items: start; }
     .espo-notes-footer > button { flex-shrink: 0; }

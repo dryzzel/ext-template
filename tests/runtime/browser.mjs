@@ -10,6 +10,14 @@ const legacy = await api('DovAgentNote', {method: 'POST', user: agent, data: {de
 const browser = await chromium.launch({headless: true});
 const context = await browser.newContext({viewport: {width: 1500, height: 1050}});
 const page = await context.newPage();
+await page.addInitScript(() => {
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a[href^="tel:"]');
+        if (!link) return;
+        event.preventDefault(); // Inspect the handoff without opening a real calling app during QA.
+        window.lastPhoneLink = link.getAttribute('href');
+    }, true);
+});
 const errors = [];
 const frames = [];
 let checks = 0;
@@ -39,6 +47,23 @@ try {
     await row('new-1').locator('[name="customerName"]').fill('Alex Customer');
     await row('new-1').locator('[name="phoneNumber"]').fill('+1 555 0123');
     pass('customer name, phone, and related record are visible before the note, with customer name focused first');
+    const phoneLinks = row('new-1').locator('.espo-notes-phone-links a');
+    await expect(phoneLinks).toHaveCount(1);
+    await expect(phoneLinks).toHaveAttribute('href', 'tel:+15550123');
+    await phoneLinks.focus(); await phoneLinks.press('Enter');
+    if (await page.evaluate(() => window.lastPhoneLink) !== 'tel:+15550123') throw new Error('Keyboard call link did not hand off the tel URI');
+    await row('new-1').locator('[name="phoneNumber"]').fill('(561) 555-1474 Daughter - (561) 555-2667');
+    await expect(phoneLinks).toHaveCount(2);
+    await expect(phoneLinks.nth(0)).toHaveAttribute('href', 'tel:5615551474');
+    await expect(phoneLinks.nth(1)).toHaveAttribute('href', 'tel:5615552667');
+    await row('new-1').locator('[name="phoneNumber"]').fill('5551234567 5557654321');
+    await expect(phoneLinks).toHaveCount(0); // Do not combine ambiguous adjacent numbers.
+    await row('new-1').locator('[name="phoneNumber"]').fill('<img src=x onerror=alert(1)>');
+    await expect(phoneLinks).toHaveCount(0); await expect(row('new-1').locator('img')).toHaveCount(0);
+    await row('new-1').locator('[name="phoneNumber"]').fill('');
+    await expect(phoneLinks).toHaveCount(0);
+    await row('new-1').locator('[name="phoneNumber"]').fill('+1 555 0123');
+    pass('live phone links support keyboard dialing and separate labeled numbers, and suppress empty/ambiguous values safely');
     await row('new-1').locator('[name="description"]').fill(`Callback A ${run}`);
     const nextDay = new Date(Date.now() - 4 * 3600000 + 86400000).toISOString().slice(0, 10);
     const dateA = `${nextDay}T23:30`;
@@ -194,6 +219,14 @@ try {
     await expect(page.locator('#main .field[data-name="customerName"]')).toContainText('Native customer');
     await expect(page.locator('#main .field[data-name="description"]')).toContainText(`Client information belongs in this note ${run}`);
     pass('native Agent Notes list and create/edit screens put customer details before the note');
+    const nativePhone = page.locator('#main .field[data-name="phoneNumber"] a.espo-notes-phone-link');
+    await expect(nativePhone).toHaveText('+1 555 0145');
+    await expect(nativePhone).toHaveAttribute('href', 'tel:+15550145');
+    await nativePhone.click();
+    if (await page.evaluate(() => window.lastPhoneLink) !== 'tel:+15550145') throw new Error('Native detail tel handoff failed');
+    await page.goto(`${base}/#DovAgentNote`);
+    await expect(page.locator('#main a.espo-notes-phone-link[href="tel:+15550145"]')).toHaveText('+1 555 0145');
+    pass('native Agent Notes detail and list render clickable phone numbers while create/edit retain the original text');
     const managerContext = await browser.newContext();
     const manager = await managerContext.newPage();
     await manager.goto(base);
